@@ -12,6 +12,7 @@
     --ok:#1E8F52; --ok-bg:#E6F6EC; --warn:#B0760A; --warn-bg:#FDF3DC; --bad:#C0402F; --bad-bg:#FDECE8;
     --info:#2C6DD1; --info-bg:#E8F1FF;
     --r:18px; --shadow:0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+    --sel:#FAF9FF; --sel-line:#E4DEFF; --hover:#FBFAFF;
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%}
@@ -238,6 +239,7 @@
   html[data-theme="dark"]{
     --bg:#0D0F16; --panel:#151925; --ink:#EAEDF7; --ink2:#A5ADC4; --ink3:#6F778E;
     --line:#242A3A; --line2:#1B2130; --brand-soft:#241E4A;
+    --sel:#1A1F2D; --sel-line:#2C3049; --hover:#191E2B;
     --ok:#4ED08A; --ok-bg:#123020; --warn:#E9B44C; --warn-bg:#33280D; --bad:#F07A66; --bad-bg:#341714; --info:#6FA8FF; --info-bg:#12233C;
     --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
   }
@@ -268,15 +270,18 @@
   .wiz-steps i.on{background:linear-gradient(90deg,var(--brand),var(--brand2))}
   .wiz h3{font-size:18px;margin:0 0 4px}
   .wiz p.wsub{font-size:13.5px;color:var(--ink2);margin:0 0 16px}
-  .opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;cursor:pointer;transition:.14s}
-  .opt:hover{border-color:#C9BBFF;background:#FBFAFF}
-  .opt.on{border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 3px rgba(109,74,255,.12)}
+  .opt{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;cursor:pointer;transition:.14s}
+  .opt:hover{background:var(--hover)}
+  .opt.on{border-color:var(--sel-line);background:var(--sel)}
   .opt b{font-size:14.5px;display:block}
   .opt span{font-size:12.5px;color:var(--ink3);display:block;margin-top:2px}
-  .opt .sw{width:22px;height:22px;border-radius:7px;flex:none;margin-top:2px;border:1px solid rgba(0,0,0,.06)}
-  .sw.light{background:linear-gradient(135deg,#FFFFFF,#EDEFF6)}
-  .sw.dark{background:linear-gradient(135deg,#1B2030,#0D0F16)}
-  .sw.auto{background:linear-gradient(135deg,#FFFFFF 0 50%,#1B2030 50% 100%)}
+  .opt .ticon{width:22px;height:22px;flex:none;color:var(--ink3)}
+  .opt.on .ticon{color:var(--brand)}
+  .opt .tick{width:17px;height:17px;flex:none;margin-left:auto;color:var(--brand);opacity:0;transition:.14s}
+  .opt.on .tick{opacity:1}
+  .ico svg{width:20px;height:20px;display:block}
+  .iconbtn{width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:10px;flex:none}
+  .iconbtn svg{width:15px;height:15px;display:block}
   .wiz-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 22px;border-top:1px solid var(--line)}
   .feed{padding:2px 0}
   .fd{display:flex;gap:11px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line2);font-size:13.5px;color:var(--ink2)}
@@ -290,8 +295,7 @@
   body.ro .kcard{cursor:default}
   .robar{display:none;background:var(--warn-bg);color:var(--warn);font-size:13px;font-weight:700;padding:9px 16px;border-radius:12px;margin-bottom:14px}
   body.ro .robar{display:block}
-  html[data-theme="dark"] .opt:hover{background:#1E2434;border-color:#3A2F70}
-  html[data-theme="dark"] .opt.on{background:#241E4A}
+  html[data-theme="dark"] .opt:hover{background:var(--hover)}
   .st-panel{position:fixed;inset:0;background:rgba(12,14,22,.5);backdrop-filter:blur(3px);display:none;z-index:70;align-items:flex-start;justify-content:center;padding-top:6vh}
   .st-panel.on{display:flex}
   .st-card{width:min(760px,94vw);max-height:86vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px rgba(16,24,40,.3)}
@@ -364,10 +368,10 @@
     <!-- 工作台 -->
     <section class="view on" id="v-board">
       <div class="stats">
-        <div class="stat"><div class="ico p">▦</div><div><div class="st-l">项目</div><div class="st-v" id="s-total">0</div></div></div>
-        <div class="stat"><div class="ico b">↻</div><div><div class="st-l">进行中</div><div class="st-v" id="s-run">0</div></div></div>
-        <div class="stat"><div class="ico g">✓</div><div><div class="st-l">已交付</div><div class="st-v" id="s-done">0</div></div></div>
-        <div class="stat"><div class="ico y">◔</div><div><div class="st-l">平均进度</div><div class="st-v" id="s-avg">0<span>%</span></div></div></div>
+        <div class="stat"><div class="ico p"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="2"/><rect x="13" y="13" width="7.5" height="7.5" rx="2"/></svg></div><div><div class="st-l">项目</div><div class="st-v" id="s-total">0</div></div></div>
+        <div class="stat"><div class="ico b"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 4a8 8 0 1 0 7.75 10h-2.12A6 6 0 1 1 12 6c1.58 0 3.02.61 4.1 1.61L13.4 10.3H20.5V3.2l-2.62 2.62A7.97 7.97 0 0 0 12 4z"/></svg></div><div><div class="st-l">进行中</div><div class="st-v" id="s-run">0</div></div></div>
+        <div class="stat"><div class="ico g"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.6 17.6 4.4 12.4l1.7-1.7 3.5 3.5 8.3-8.3 1.7 1.7z"/></svg></div><div><div class="st-l">已交付</div><div class="st-v" id="s-done">0</div></div></div>
+        <div class="stat"><div class="ico y"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5H12z"/></svg></div><div><div class="st-l">平均进度</div><div class="st-v" id="s-avg">0<span>%</span></div></div></div>
       </div>
 
       <div class="attn">
@@ -807,7 +811,7 @@ render();
   <div class="pal rpt">
     <div style="padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px">
       <b style="font-size:15px">周报 · 可以整段粘走</b>
-      <span><button class="sm" onclick="copyReport()">复制</button> <button class="sm" onclick="downloadReport()">下载 .md</button> <button class="sm" onclick="closeReport()">关</button></span>
+      <span><button class="sm" onclick="copyReport()">复制</button> <button class="sm" onclick="downloadReport()">下载 .md</button> <button class="sm iconbtn" aria-label="关闭" onclick="closeReport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6.6 6.6l10.8 10.8M17.4 6.6 6.6 17.4"/></svg></button></span>
     </div>
     <div style="padding:14px"><textarea id="rptText" spellcheck="false"></textarea></div>
   </div>
@@ -1042,7 +1046,7 @@ render();
   <div class="pal">
     <div style="padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center">
       <b style="font-size:15px">设置</b>
-      <button class="sm" onclick="closeSettings()">关</button>
+      <button class="sm iconbtn" aria-label="关闭" onclick="closeSettings()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6.6 6.6l10.8 10.8M17.4 6.6 6.6 17.4"/></svg></button>
     </div>
     <div id="setBody" style="padding:16px 18px 20px"></div>
   </div>
@@ -1052,7 +1056,7 @@ render();
   <div class="st-card">
     <div class="st-head">
       <b style="font-size:15px">浏览器端自测</b>
-      <span><button class="sm" onclick="document.getElementById('stPanel').classList.remove('on')">关</button></span>
+      <span><button class="sm iconbtn" aria-label="关闭" onclick="document.getElementById('stPanel').classList.remove('on')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6.6 6.6l10.8 10.8M17.4 6.6 6.6 17.4"/></svg></button></span>
     </div>
     <div id="stBody"></div>
   </div>
@@ -1128,6 +1132,25 @@ function emptyTrashAll(){
   state = WB.emptyTrash(state); save(); render(); toast('回收站已清空');
 }
 
+/* 扁平 SVG 图标：勾选、主题、模块 */
+const ICON_TICK = '<svg class="tick" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.6 17.6 4.4 12.4l1.7-1.7 3.5 3.5 8.3-8.3 1.7 1.7z"/></svg>';
+const ICON_SHOP = '<svg class="ticon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.3 4.4h15.4a1 1 0 0 1 .95.68l1.2 3.6A2.2 2.2 0 0 1 19.8 11.6a2.3 2.3 0 0 1-3.9-.5 2.3 2.3 0 0 1-3.9.2 2.3 2.3 0 0 1-3.9-.2 2.3 2.3 0 0 1-3.9.5A2.2 2.2 0 0 1 2.15 8.68l1.2-3.6a1 1 0 0 1 .95-.68z"/><path d="M5.3 12.6h13.4v7a1.3 1.3 0 0 1-1.3 1.3H6.6a1.3 1.3 0 0 1-1.3-1.3z"/></svg>';
+function themeIcon(id){
+  if(id === 'dark') return '<svg class="ticon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.6 3.2A8.9 8.9 0 1 0 20.8 17 7.5 7.5 0 0 1 14.6 3.2z"/></svg>';
+  if(id === 'auto') return '<svg class="ticon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6a8.4 8.4 0 0 1 0 16.8z" fill="currentColor"/><circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
+  return '<svg class="ticon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 2.7v2.1M12 19.2v2.1M2.7 12h2.1M19.2 12h2.1M5.5 5.5l1.5 1.5M17 17l1.5 1.5M18.5 5.5 17 7M7 17l-1.5 1.5"/></g></svg>';
+}
+function moduleIcon(key){
+  const body = {
+    attn:'<path d="M12 3.1a5.5 5.5 0 0 0-5.5 5.5c0 5.1-2 6.3-2 6.3h15s-2-1.2-2-6.3A5.5 5.5 0 0 0 12 3.1z"/><path d="M9.7 18.2a2.5 2.5 0 0 0 4.6 0z"/>',
+    spark:'<rect x="3.4" y="12.8" width="3.7" height="7.7" rx="1.5"/><rect x="9.2" y="8.3" width="3.7" height="12.2" rx="1.5"/><rect x="15" y="4.2" width="3.7" height="16.3" rx="1.5"/>',
+    flow:'<circle cx="5.4" cy="12" r="2.4"/><circle cx="18.6" cy="6.2" r="2.4"/><circle cx="18.6" cy="17.8" r="2.4"/><path d="M7.5 11 16.2 7.1M7.5 13l8.7 3.9" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"/>',
+    list:'<rect x="3.5" y="5" width="17" height="3.4" rx="1.7"/><rect x="3.5" y="10.3" width="17" height="3.4" rx="1.7"/><rect x="3.5" y="15.6" width="11.2" height="3.4" rx="1.7"/>',
+    feed:'<path d="M12 3.6a8.4 8.4 0 1 0 0 16.8 8.4 8.4 0 0 0 0-16.8zm1.1 3.7v5l3.6 2.2-1 1.6-4.5-2.8V7.3z"/>'
+  }[key] || '';
+  return '<svg class="ticon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + body + '</svg>';
+}
+
 /* 设置面板 */
 function openSettings(){
   const body = document.getElementById('setBody');
@@ -1135,21 +1158,21 @@ function openSettings(){
     '<div style="font-size:13px;font-weight:700;margin-bottom:8px">配色</div>' +
     WB.THEMES.map(function(t){
       return '<div class="opt ' + (S.theme === t.id ? 'on' : '') + '" onclick="setOpt(\'theme\',\'' + t.id + '\')">' +
-        '<span class="sw ' + t.id + '"></span><span><b>' + t.name + '</b><span>' + t.hint + '</span></span></div>';
+        themeIcon(t.id) + '<span><b>' + t.name + '</b><span>' + t.hint + '</span></span>' + ICON_TICK + '</div>';
     }).join('') +
     '<div style="font-size:13px;font-weight:700;margin:16px 0 8px">密度</div>' +
     WB.DENSITIES.map(function(d){
       return '<div class="opt ' + (S.density === d.id ? 'on' : '') + '" onclick="setOpt(\'density\',\'' + d.id + '\')">' +
-        '<span><b>' + d.name + '</b></span></div>';
+        '<span><b>' + d.name + '</b></span>' + ICON_TICK + '</div>';
     }).join('') +
     '<div style="font-size:13px;font-weight:700;margin:16px 0 8px">首屏显示哪几块</div>' +
     WB.MODULES.map(function(m){
       return '<div class="opt ' + (S.modules[m.key] ? 'on' : '') + '" onclick="toggleModule(\'' + m.key + '\')">' +
-        '<span><b>' + m.name + '</b><span>' + m.desc + '</span></span></div>';
+        moduleIcon(m.key) + '<span><b>' + m.name + '</b><span>' + m.desc + '</span></span>' + ICON_TICK + '</div>';
     }).join('') +
     '<div style="font-size:13px;font-weight:700;margin:16px 0 8px">给别人看</div>' +
     '<div class="opt ' + (S.readonly ? 'on' : '') + '" onclick="setOpt(\'readonly\', ' + (!S.readonly) + ')">' +
-      '<span><b>只读演示模式</b><span>能点能看，改不了数据。给客户演示时开着</span></span></div>' +
+      '<span><b>只读演示模式</b><span>能点能看，改不了数据。给客户演示时开着</span></span>' + ICON_TICK + '</div>' +
     '<div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">' +
       '<button class="sm" onclick="closeSettings(); wizOpen(0)">重跑一次向导</button>' +
       '<button class="sm" onclick="closeSettings(); openSelftest()">跑一遍浏览器自测</button>' +
@@ -1192,19 +1215,19 @@ function renderWiz(){
     html += '<p class="wsub">选一个，新建项目时前三格会自动带上这句话。以后随时能改。</p>' +
       WB.TEMPLATES.map(function(t){
         return '<div class="opt ' + (S.industry === t.id ? 'on' : '') + '" onclick="wizPick(\'industry\',\'' + t.id + '\')">' +
-          '<span><b>' + t.name + '</b><span>' + t.steps.intake + ' · ' + t.note + '</span></span></div>';
+          ICON_SHOP + '<span><b>' + t.name + '</b><span>' + t.steps.intake + ' · ' + t.note + '</span></span>' + ICON_TICK + '</div>';
       }).join('');
   } else if(wizStep === 1){
     html += '<p class="wsub">挑一个你愿意每天打开的。跟着系统走也可以。</p>' +
       WB.THEMES.map(function(t){
         return '<div class="opt ' + (S.theme === t.id ? 'on' : '') + '" onclick="wizPick(\'theme\',\'' + t.id + '\')">' +
-          '<span class="sw ' + t.id + '"></span><span><b>' + t.name + '</b><span>' + t.hint + '</span></span></div>';
+          themeIcon(t.id) + '<span><b>' + t.name + '</b><span>' + t.hint + '</span></span>' + ICON_TICK + '</div>';
       }).join('');
   } else if(wizStep === 2){
     html += '<p class="wsub">不要全选。哪几块你每天真的会看，就留哪几块。</p>' +
       WB.MODULES.map(function(m){
         return '<div class="opt ' + (S.modules[m.key] ? 'on' : '') + '" onclick="wizMod(\'' + m.key + '\')">' +
-          '<span><b>' + m.name + '</b><span>' + m.desc + '</span></span></div>';
+          moduleIcon(m.key) + '<span><b>' + m.name + '</b><span>' + m.desc + '</span></span>' + ICON_TICK + '</div>';
       }).join('');
   } else {
     const ind = WB.TEMPLATES.filter(function(t){ return t.id === S.industry; })[0];
