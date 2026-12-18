@@ -149,6 +149,10 @@
   .fld{font-size:13.5px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#FAFBFE;font-family:inherit;color:var(--ink)}
   .fld:focus{outline:none;border-color:#C9BBFF;background:#fff}
   .note2{font-size:13px;color:var(--ink3);line-height:1.7;margin-top:10px}
+  .st-min{font-size:12.5px;color:var(--ink3);margin-top:8px;display:flex;align-items:center;gap:7px}
+  .st-min input{width:74px;font-family:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;
+                background:#FAFBFE;color:var(--ink);text-align:center;font-variant-numeric:tabular-nums}
+  .st-min input:focus{outline:none;border-color:#C9BBFF;background:#fff}
   .kv{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--line2);font-size:13.5px;color:var(--ink2)}
   .kv:last-child{border-bottom:none}
   .kv b{color:var(--ink);flex:0 0 90px}
@@ -168,6 +172,98 @@
   .view{display:none} .view.on{display:block}
   footer{margin-top:22px;font-size:12.5px;color:var(--ink3);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   footer a{color:var(--brand2);text-decoration:none}
+
+  /* v3：欠账条 / 时间线 / 命令面板 / 自检清单 / 深色 */
+  .attn{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;background:var(--panel);
+        border:1px solid var(--line);border-radius:16px;padding:13px 18px;box-shadow:var(--shadow);margin-bottom:16px}
+  .attn .ah{font-size:13.5px;font-weight:700;white-space:nowrap}
+  .chips{display:flex;gap:9px;flex-wrap:wrap}
+  .chip{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;padding:7px 13px;border-radius:999px;
+        border:1px solid var(--line);background:#FAFBFE;color:var(--ink2);cursor:pointer;transition:.14s}
+  .chip b{font-variant-numeric:tabular-nums}
+  .chip:hover{transform:translateY(-1px)}
+  .chip.on{box-shadow:0 0 0 3px rgba(109,74,255,.18)}
+  .chip.bad{background:var(--bad-bg);color:var(--bad);border-color:transparent}
+  .chip.warn{background:var(--warn-bg);color:var(--warn);border-color:transparent}
+  .chip.info{background:var(--info-bg);color:var(--info);border-color:transparent}
+  .chip.idle{background:#F1F2F7;color:var(--ink3);border-color:transparent}
+  .spark{display:flex;align-items:flex-end;gap:3px;height:36px}
+  .spark i{display:block;width:9px;border-radius:3px 3px 0 0;background:linear-gradient(180deg,var(--brand),var(--brand2))}
+  .spark i.zero{background:var(--line)}
+
+  .tl{position:relative;padding-top:4px}
+  .tl-scale{position:relative;height:20px;margin-left:204px;font-size:11.5px;color:var(--ink3)}
+  .tl-scale span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+  .tl-row{display:grid;grid-template-columns:190px 1fr;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line2)}
+  .tl-row:last-child{border-bottom:none}
+  .tl-name{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tl-track{position:relative;height:28px;background:#F7F8FC;border-radius:9px}
+  .tl-bar{position:absolute;top:4px;height:20px;border-radius:7px;cursor:pointer;display:flex;align-items:center;padding:0 9px;
+          color:#fff;font-size:11.5px;font-weight:700;overflow:hidden;white-space:nowrap;
+          background:linear-gradient(90deg,#8E6BFF,var(--brand2));box-shadow:0 4px 12px rgba(109,74,255,.28)}
+  .tl-bar.ok{background:linear-gradient(90deg,#57C98A,#1E8F52);box-shadow:0 4px 12px rgba(30,143,82,.25)}
+  .tl-bar.bad{background:linear-gradient(90deg,#E8836F,#C0402F);box-shadow:0 4px 12px rgba(192,64,47,.25)}
+  .tl-bar.stuck{background:linear-gradient(90deg,#E9B44C,#B0760A);box-shadow:0 4px 12px rgba(176,118,10,.25)}
+  .tl-today{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--brand);opacity:.45;border-radius:2px}
+
+  .pal-mask{position:fixed;inset:0;background:rgba(12,14,22,.44);backdrop-filter:blur(3px);display:none;z-index:60;
+            align-items:flex-start;justify-content:center;padding-top:12vh}
+  .pal-mask.on{display:flex}
+  .pal{width:min(640px,92vw);background:var(--panel);border:1px solid var(--line);border-radius:18px;
+       box-shadow:0 24px 60px rgba(16,24,40,.3);overflow:hidden}
+  .pal input{width:100%;border:none;outline:none;background:transparent;font-family:inherit;font-size:16px;
+             padding:16px 18px;color:var(--ink);border-bottom:1px solid var(--line)}
+  .pal-list{max-height:50vh;overflow:auto;padding:8px}
+  .pal-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border-radius:11px;font-size:14px;cursor:pointer}
+  .pal-item.on{background:var(--brand-soft);color:var(--brand2)}
+  .pal-item small{color:var(--ink3);font-size:12px;font-weight:400}
+  .pal-foot{font-size:12px;color:var(--ink3);padding:9px 16px;border-top:1px solid var(--line)}
+
+  .rpt textarea{width:100%;min-height:280px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;
+                line-height:1.7;padding:14px;border:1px solid var(--line);border-radius:12px;background:#FAFBFE;color:var(--ink);resize:vertical}
+  .rpt textarea:focus{outline:none;border-color:#C9BBFF;background:#fff}
+
+  .toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,18px);background:#171A24;color:#fff;font-size:13.5px;
+         padding:11px 18px;border-radius:12px;box-shadow:0 12px 30px rgba(16,24,40,.32);opacity:0;transition:.22s;z-index:80;pointer-events:none}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  .ck{display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line2);font-size:13.5px;color:var(--ink2);cursor:pointer}
+  .ck:last-child{border-bottom:none}
+  .ck input{width:18px;height:18px;accent-color:#6D4AFF;margin-top:3px;cursor:pointer;flex:none}
+  .ck.done{color:var(--ink3);text-decoration:line-through}
+  .kbd{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;font-weight:700;background:#F1F2F7;border:1px solid var(--line);
+       border-radius:6px;padding:1px 6px;color:var(--ink2)}
+  .topbtns{display:flex;gap:9px;align-items:center}
+
+  html[data-theme="dark"]{
+    --bg:#0D0F16; --panel:#151925; --ink:#EAEDF7; --ink2:#A5ADC4; --ink3:#6F778E;
+    --line:#242A3A; --line2:#1B2130; --brand-soft:#241E4A;
+    --ok:#4ED08A; --ok-bg:#123020; --warn:#E9B44C; --warn-bg:#33280D; --bad:#F07A66; --bad-bg:#341714; --info:#6FA8FF; --info-bg:#12233C;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  }
+  html[data-theme="dark"] body{background:radial-gradient(900px 500px at 8% -10%, #1B1636 0%, rgba(27,22,54,0) 60%),
+    radial-gradient(700px 400px at 96% 0%, #12203A 0%, rgba(18,32,58,0) 58%), var(--bg)}
+  html[data-theme="dark"] .side{background:rgba(21,25,37,.82)}
+  html[data-theme="dark"] .fs, html[data-theme="dark"] .kcol, html[data-theme="dark"] .cell, html[data-theme="dark"] .tl-track,
+  html[data-theme="dark"] .step input.note, html[data-theme="dark"] .dv input, html[data-theme="dark"] .fld,
+  html[data-theme="dark"] .chip, html[data-theme="dark"] .rpt textarea{background:#1A1F2E}
+  html[data-theme="dark"] .kcard, html[data-theme="dark"] .ev, html[data-theme="dark"] .knext{background:#1E2434}
+  html[data-theme="dark"] .bar, html[data-theme="dark"] .kbd, html[data-theme="dark"] .ck input{background:#232A3C}
+  html[data-theme="dark"] .ad{background:linear-gradient(135deg,#1E1A38 0%,#141C33 100%);border-color:#2C2450}
+  html[data-theme="dark"] .ad p{color:#C3C8DA}
+  html[data-theme="dark"] .ad a, html[data-theme="dark"] .pill{background:#1B2030;border-color:var(--line)}
+  html[data-theme="dark"] button, html[data-theme="dark"] select{background:#1B2030;color:var(--ink);border-color:var(--line)}
+  html[data-theme="dark"] button:hover{background:#242C40}
+  html[data-theme="dark"] button.primary{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff}
+  html[data-theme="dark"] .kbd{background:#1B2030}
+  html[data-theme="dark"] .cell.today{background:var(--brand-soft)}
+  html[data-theme="dark"] .toast{background:#EAEDF7;color:#121014}
+
+  @media print{
+    .side,.top-right,.pal-mask,.toast,.attn,.nav{display:none!important}
+    .app{grid-template-columns:1fr} .view{display:block!important;page-break-after:always}
+    body{background:#fff}
+  }
 
   @media (max-width:1100px){
     .kanban{grid-template-columns:repeat(2,1fr)}
@@ -199,6 +295,7 @@
     <nav class="nav">
       <a data-view="board" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>工作台</a>
       <a data-view="kanban"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.6"/><rect x="9.5" y="4" width="5" height="11" rx="1.6"/><rect x="16" y="4" width="5" height="7" rx="1.6"/></svg>看板</a>
+      <a data-view="timeline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11M3 12h16M3 17h8"/><circle cx="19" cy="7" r="1.6"/><circle cx="21" cy="17" r="1.6"/></svg>时间线</a>
       <a data-view="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v3M16 3v3"/></svg>日历</a>
       <a data-view="flow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2.4"/><circle cx="12" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><circle cx="19" cy="12" r="2.4"/><path d="M7.2 11 9.8 7.2M7.2 13l2.6 3.8M14.2 7.2 16.8 11M14.2 16.8 16.8 13"/></svg>流程图</a>
       <a data-view="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a3.5 3.5 0 0 0 4.7 4.7L21 13l-8 8-2-2 2-2-6-6-2 2-2-2 8-8z"/></svg>工具</a>
@@ -215,7 +312,11 @@
         <div class="greet">下午好，欢迎回来 <small>👋</small></div>
         <div class="gsub">一条任务流，六个里程碑。一单门店活动从接单到回看，全在这一屏。</div>
       </div>
-      <div class="top-right"><span class="pill"><b>本地存储</b> · 不上传 · 不注册</span></div>
+      <div class="top-right topbtns">
+        <button class="sm" onclick="openPalette()">⌘K 搜索</button>
+        <button class="sm" onclick="themeToggle()" id="themeBtn">深色</button>
+        <span class="pill"><b>本地存储</b> · 不上传 · 不注册</span>
+      </div>
     </div>
 
     <!-- 工作台 -->
@@ -226,6 +327,19 @@
         <div class="stat"><div class="ico g">✓</div><div><div class="st-l">已交付</div><div class="st-v" id="s-done">0</div></div></div>
         <div class="stat"><div class="ico y">◔</div><div><div class="st-l">平均进度</div><div class="st-v" id="s-avg">0<span>%</span></div></div></div>
       </div>
+
+      <div class="attn">
+        <div class="ah">今天要先处理</div>
+        <div class="chips" id="attnChips"></div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="spark" id="spark" title="未来八周的交付节奏"></div>
+          <div style="text-align:right">
+            <div class="meta">实际投入</div>
+            <div id="attnMin" style="font-size:14px;font-weight:800">0 分钟</div>
+          </div>
+        </div>
+      </div>
+      <div id="focusBox"></div>
 
       <div class="card"><div class="pad">
         <div class="ct"><h2>任务流</h2><span class="meta">六个里程碑，缺一步就不算交付</span></div>
@@ -249,9 +363,17 @@
       </div></div>
     </section>
 
-    <!-- 日历 -->
-    <section class="view" id="v-cal">
+    <!-- 时间线 -->
+    <section class="view" id="v-timeline">
       <div class="card"><div class="pad">
+        <div class="ct"><h2>时间线 · 从两周前到六周后</h2><span class="meta">每条是一个项目从建档日到截止日的跨度，竖线是今天</span></div>
+        <div class="tl" id="timeline"></div>
+        <div class="note2">绿色是已完成，红色是已超期，黄色是卡住的，紫色是正常在跑的。点任意一条进详情。</div>
+      </div></div>
+    </section>
+
+    <!-- 日历 -->
+    <section class="view" id="v-cal">      <div class="card"><div class="pad">
         <div class="ct">
           <h2>日历</h2>
           <span class="calnav"><button class="sm" onclick="shiftMonth(-1)">‹ 上月</button><b id="calTitle"></b><button class="sm" onclick="shiftMonth(1)">下月 ›</button></span>
@@ -311,6 +433,18 @@
         <div class="kv"><b>边界</b><span>示例数据全部脱敏；真实门店数据只存在你自己的浏览器里</span></div>
       </div></div>
       <div class="card"><div class="pad">
+        <div class="ct"><h2>这工作台好不好用 · 十条自检</h2><span class="meta" id="ckMeta">0 / 10</span></div>
+        <div id="checklist"></div>
+        <div class="note2">这十条是拿「难用」拆出来的验收条目，勾完才算能交给别人用。勾选状态存在你自己的浏览器里。</div>
+      </div></div>
+      <div class="card"><div class="pad">
+        <div class="ct"><h2>迭代记录</h2><span class="meta">一天三版，每版都留了旧文件</span></div>
+        <div class="kv"><b>v1</b><span>一屏看板：四张统计卡、六个里程碑、项目列表。文件留档 <code>index.v1.html</code></span></div>
+        <div class="kv"><b>v2</b><span>加看板拖拽、月历、流程图三个视图；领域逻辑抽成 <code>workbench.js</code>；开 10 条单测</span></div>
+        <div class="kv"><b>v3</b><span>加时间账、欠账清单、时间线视图、命令面板、周报生成、深色模式、数据校验与迁移；单测 24 条</span></div>
+        <div class="note2">每一版都是能跑完一单的：先跑通一条流，再往上长东西。</div>
+      </div></div>
+      <div class="card"><div class="pad">
         <div class="ct"><h2>数据</h2><span class="meta">存在你这台电脑的浏览器里</span></div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <button onclick="exportJSON()">导出 JSON</button>
@@ -364,13 +498,13 @@
 <script src="workbench.js"></script>
 <script>
 const KEY = 'bfm-workbench-v1';
-let state = {projects: []};
+let state = {schemaVersion: WB.SCHEMA_VERSION, projects: []};
 let cur = null;
 let calY = new Date().getFullYear(), calM = new Date().getMonth();
 let flowPick = null;
 
 function load(){ try{ const raw = localStorage.getItem(KEY); if(raw) state = WB.normalize(JSON.parse(raw)); }catch(e){} }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(Object.assign({schemaVersion: WB.SCHEMA_VERSION}, state))); }catch(e){} }
 const esc = WB.esc;
 
 function render(){
@@ -486,18 +620,26 @@ function newProject(){
   state.projects.unshift(p); save(); openProject(p.id);
 }
 const DEMO = [
-  { id:'demo-a', name:'示例 · 社区烘焙店', note:'开业活动（脱敏示例）', status:'部分交付', due:'2026-12-20',
+  { id:'demo-a', name:'示例 · 社区烘焙店', note:'开业活动（脱敏示例）', status:'部分交付', due:'2026-12-20', createdAt:'2026-12-08',
+    minutes:{intake:25,profile:40,produce:95,check:15},
     next:'补上店在哪，再把图文和短视频做齐',
     steps:{intake:{done:true,note:'值得接：高频、有到店理由'},profile:{done:true,note:'已收三句原话'},produce:{done:true,note:'方案、日历、私信已出'},check:{done:true,note:'体检 63 分，必须改'},deliver:{done:false,note:'缺图文、短视频两样'},review:{done:false,note:''}},
     deliverables:[{name:'活动方案',evidence:'已存'},{name:'三天日历',evidence:'已存'},{name:'私信',evidence:'已存'},{name:'小红书图文',evidence:''},{name:'短视频',evidence:''}]},
-  { id:'demo-b', name:'示例 · 美甲店', note:'周末活动（脱敏示例）', status:'完成', due:'2026-12-15',
+  { id:'demo-b', name:'示例 · 美甲店', note:'周末活动（脱敏示例）', status:'完成', due:'2026-12-15', createdAt:'2026-12-04',
+    minutes:{intake:20,profile:30,produce:120,check:10,deliver:25,review:15},
     next:'',
     steps:{intake:{done:true,note:'老客复购型活动'},profile:{done:true,note:'档案三行'},produce:{done:true,note:'四样齐'},check:{done:true,note:'体检 100 分，可发'},deliver:{done:true,note:'完成'},review:{done:true,note:'三天后回看：有人来'}},
     deliverables:[{name:'方案',evidence:'已存'},{name:'私信',evidence:'已存'},{name:'图文',evidence:'已存'},{name:'封面',evidence:'已存'}]},
-  { id:'demo-c', name:'示例 · 花艺工作室', note:'情人节活动（脱敏示例）', status:'阻塞', due:'2026-12-24',
+  { id:'demo-c', name:'示例 · 花艺工作室', note:'情人节活动（脱敏示例）', status:'阻塞', due:'2026-12-24', createdAt:'2026-12-16',
+    minutes:{intake:35},
     next:'等客户确认赠品按人还是按组',
     steps:{intake:{done:true,note:'活动型，有到店理由'},profile:{done:false,note:'等门店档案'},produce:{done:false,note:''},check:{done:false,note:''},deliver:{done:false,note:''},review:{done:false,note:''}},
     deliverables:[{name:'活动方案',evidence:''}]},
+  { id:'demo-d', name:'示例 · 咖啡店', note:'跨年活动（脱敏示例）', status:'进行中', due:'2027-01-06', createdAt:'2026-12-12',
+    minutes:{intake:30,profile:25,produce:60},
+    next:'方案先出，体检完再排图文',
+    steps:{intake:{done:true,note:'高频复购，值得接'},profile:{done:true,note:'档案和老板原话都收了'},produce:{done:true,note:'方案初稿已出'},check:{done:false,note:''},deliver:{done:false,note:''},review:{done:false,note:''}},
+    deliverables:[{name:'活动方案',evidence:'已存'},{name:'私信',evidence:''}]},
 ];
 function seedDemo(){
   const have = new Set(state.projects.map(p=>p.id));
@@ -511,7 +653,7 @@ function openProject(id){
   document.getElementById('pstatus').value = cur.status || '未开始';
   document.getElementById('pnext').value = cur.next || '';
   document.getElementById('pdue').value = cur.due || '';
-  document.getElementById('pmeta').textContent = '进度 ' + WB.progress(cur) + '%  ·  ' + (cur.note||'');
+  document.getElementById('pmeta').textContent = '进度 ' + WB.progress(cur) + '%  ·  实际投入 ' + WB.hoursText(WB.minutesOf(cur)) + '  ·  ' + (cur.note||'');
   document.getElementById('pstepmeta').textContent = WB.doneSteps(cur) + ' / 6 已完成';
   document.getElementById('steps').innerHTML = WB.STEPS.map(s=>{
     const st = cur.steps[s.key] || {done:false,note:''};
@@ -525,6 +667,7 @@ function openProject(id){
         </div>
       </div>
       <input class="note" placeholder="这一步记一句：结论 / 证据" value="${esc(st.note)}" oninput="setNote('${s.key}', this.value)">
+      <div class="st-min">这一步实际花了 <input type="number" min="0" step="5" value="${WB.stepMinutes(cur, s.key) || ''}" placeholder="0" oninput="setMin('${s.key}', this.value)"> 分钟</div>
     </div>`;
   }).join('');
   renderDvs();
@@ -541,7 +684,7 @@ function renderDvs(){
     </div>`).join('') || '<div class="empty" style="padding:16px">还没有交付物。</div>';
 }
 function refreshMeta(){
-  document.getElementById('pmeta').textContent = '进度 ' + WB.progress(cur) + '%  ·  ' + (cur.note||'');
+  document.getElementById('pmeta').textContent = '进度 ' + WB.progress(cur) + '%  ·  实际投入 ' + WB.hoursText(WB.minutesOf(cur)) + '  ·  ' + (cur.note||'');
   document.getElementById('pstepmeta').textContent = WB.doneSteps(cur) + ' / 6 已完成';
 }
 function toggleStep(k,v){
@@ -561,7 +704,7 @@ function delProject(){ if(!confirm('删除这个项目？')) return; state.proje
 function wipe(){ if(!confirm('清空全部项目？')) return; state.projects=[]; save(); render(); }
 
 function exportJSON(){
-  const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const blob = new Blob([JSON.stringify(Object.assign({schemaVersion: WB.SCHEMA_VERSION}, state), null, 2)],{type:'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='banfeimao-workbench.json'; a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
 }
@@ -583,6 +726,236 @@ document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',()=>go
 
 load();
 if(location.search.indexOf('demo')>=0) seedDemo();
+render();
+</script>
+
+<div class="pal-mask" id="palMask" onclick="if(event.target===this)closePalette()">
+  <div class="pal">
+    <input id="palInput" placeholder="搜项目，或输命令：新建 / 周报 / 深色 / 导出 / 看板…" oninput="renderPalette()" onkeydown="palKey(event)">
+    <div class="pal-list" id="palList"></div>
+    <div class="pal-foot">↑↓ 选，Enter 敲定，Esc 关。任何时候按 <span class="kbd">⌘K</span> 叫出来。</div>
+  </div>
+</div>
+
+<div class="pal-mask" id="rptMask" onclick="if(event.target===this)closeReport()">
+  <div class="pal rpt">
+    <div style="padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <b style="font-size:15px">周报 · 可以整段粘走</b>
+      <span><button class="sm" onclick="copyReport()">复制</button> <button class="sm" onclick="downloadReport()">下载 .md</button> <button class="sm" onclick="closeReport()">关</button></span>
+    </div>
+    <div style="padding:14px"><textarea id="rptText" spellcheck="false"></textarea></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= v3 增强层：欠账 / 时间线 / 命令面板 / 周报 / 深色 / 自检 ================= */
+const THEME_KEY = 'bfm-theme', CK_KEY = 'bfm-checks', DAYS = 56, FROM = -14;
+let boardFilter = null, palItems = [], palIdx = 0;
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('on'), 1900);
+}
+
+/* 深浅色 */
+function applyTheme(t){
+  document.documentElement.dataset.theme = t;
+  const b = document.getElementById('themeBtn');
+  if(b) b.textContent = t === 'dark' ? '浅色' : '深色';
+}
+function themeToggle(){
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem(THEME_KEY, t); applyTheme(t);
+  toast(t === 'dark' ? '深色模式' : '浅色模式');
+}
+
+/* 时间账：一格一格记实际花了多少分钟 */
+function setMin(k, v){
+  cur.minutes = cur.minutes || {};
+  const n = Math.max(0, Math.round(Number(v) || 0));
+  if(n) cur.minutes[k] = n; else delete cur.minutes[k];
+  save(); refreshMeta(); renderExtras();
+}
+
+/* 欠账条：今天要先处理的事 */
+function renderAttn(){
+  const ps = state.projects || [];
+  const b = WB.dueBuckets(ps);
+  const chips = [
+    ['overdue','超期',b.overdue.length,'bad'],
+    ['today','今天到期',b.today.length,'warn'],
+    ['week','七天内',b.week.length,'info'],
+    ['stuck','卡住了',b.stuck.length,'warn'],
+  ];
+  document.getElementById('attnChips').innerHTML = chips.map(function(c){
+    return '<span class="chip ' + (c[2] ? c[3] : 'idle') + (boardFilter === c[0] ? ' on' : '') +
+      '" onclick="toggleFilter(\'' + c[0] + '\')">' + c[1] + ' <b>' + c[2] + '</b></span>';
+  }).join('');
+  document.getElementById('attnMin').textContent = WB.hoursText(WB.totalMinutes(ps));
+  const h = WB.dueHistogram(ps, new Date(), 8);
+  const max = Math.max.apply(null, [1].concat(h.map(x => x.count)));
+  document.getElementById('spark').innerHTML = h.map(function(x){
+    return '<i class="' + (x.count ? '' : 'zero') + '" style="height:' + Math.max(4, Math.round(x.count / max * 34)) +
+      'px" title="' + x.label + '：' + x.count + ' 个"></i>';
+  }).join('');
+}
+function toggleFilter(k){ boardFilter = boardFilter === k ? null : k; renderAttn(); renderFocus(); }
+function renderFocus(){
+  const box = document.getElementById('focusBox');
+  if(!boardFilter){ box.innerHTML = ''; return; }
+  const b = WB.dueBuckets(state.projects || []);
+  const names = { overdue:'已超期', today:'今天到期', week:'七天内到期', stuck:'卡住了' };
+  const list = b[boardFilter] || [];
+  box.innerHTML = '<div class="card"><div class="pad">' +
+    '<div class="ct"><h2>' + names[boardFilter] + '</h2><span class="meta">' + list.length +
+    ' 个 · <a class="back" style="margin:0" onclick="toggleFilter(\'' + boardFilter + '\')">收起</a></span></div>' +
+    (list.length ? list.map(function(p){
+      return '<div class="proj" onclick="openProject(\'' + p.id + '\')">' +
+        '<div style="flex:0 0 190px;min-width:0"><div class="pname">' + esc(p.name) + '</div>' +
+        '<div class="pnote">' + esc(p.next || p.note || '') + '</div></div>' +
+        '<div class="bar"><i style="width:' + WB.progress(p) + '%"></i></div>' +
+        '<div class="pct">' + WB.progress(p) + '%</div>' +
+        '<span class="badge ' + WB.badgeOf(p) + '">' + WB.statusOf(p) + '</span></div>';
+    }).join('') : '<div class="empty">这一类现在没有。</div>') +
+    '</div></div>';
+}
+
+/* 时间线 */
+function renderTimeline(){
+  const ps = state.projects || [];
+  const rows = WB.ganttRows(ps, new Date(), DAYS, FROM);
+  const el = document.getElementById('timeline');
+  if(!rows.length){ el.innerHTML = '<div class="empty">还没有带截止日的项目。</div>'; return; }
+  const marks = [0, 7, 14, 21, 28, 35, 42, 49, 56];
+  const scale = marks.map(function(d){
+    const dt = new Date(); dt.setDate(dt.getDate() + FROM + d);
+    return '<span style="left:' + (d / DAYS * 100) + '%">' + (d + FROM === 0 ? '今天' : (dt.getMonth() + 1) + '/' + dt.getDate()) + '</span>';
+  }).join('');
+  el.innerHTML = '<div class="tl-scale">' + scale + '</div>' + rows.map(function(r){
+    const p = r.project, stt = WB.statusOf(p);
+    const cls = stt === '完成' ? 'ok' : (r.overdue ? 'bad' : (stt === '阻塞' ? 'stuck' : ''));
+    const dl = r.daysLeft;
+    const tail = stt === '完成' ? '已交付' : (dl === null ? '' : (dl < 0 ? '超期 ' + Math.abs(dl) + ' 天' : (dl === 0 ? '今天到期' : '还有 ' + dl + ' 天')));
+    return '<div class="tl-row">' +
+      '<div class="tl-name" onclick="openProject(\'' + p.id + '\')">' + esc(p.name) + '</div>' +
+      '<div class="tl-track" onclick="openProject(\'' + p.id + '\')">' +
+        '<div class="tl-today" style="left:' + (-FROM / DAYS * 100) + '%"></div>' +
+        '<div class="tl-bar ' + cls + '" style="left:' + r.left + '%;width:' + r.width + '%">' +
+          WB.progress(p) + '% · ' + tail + '</div>' +
+      '</div></div>';
+  }).join('');
+}
+
+/* 周报 */
+function openReport(){
+  document.getElementById('rptText').value = WB.weeklyReport(state.projects || []);
+  document.getElementById('rptMask').classList.add('on');
+}
+function closeReport(){ document.getElementById('rptMask').classList.remove('on'); }
+function copyReport(){
+  const t = document.getElementById('rptText'); t.select();
+  try{ navigator.clipboard.writeText(t.value); }catch(e){ document.execCommand('copy'); }
+  toast('周报已复制');
+}
+function downloadReport(){
+  const blob = new Blob([document.getElementById('rptText').value], { type:'text/markdown' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = '门店活动交付周报.md'; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  toast('已下载 .md');
+}
+
+/* 命令面板 */
+function commands(){
+  return [
+    { t:'新建一个项目', s:'N', run:function(){ newProject(); } },
+    { t:'载入示例数据', s:'三个脱敏样例', run:function(){ seedDemo(); toast('示例已载入'); } },
+    { t:'生成周报', s:'Markdown，可整段粘走', run:function(){ openReport(); } },
+    { t:'导出 JSON 备份', s:'', run:function(){ exportJSON(); } },
+    { t:'切换深浅色', s:'D', run:function(){ themeToggle(); } },
+    { t:'去工作台', s:'1', run:function(){ go('board'); } },
+    { t:'去看板', s:'2', run:function(){ go('kanban'); } },
+    { t:'去时间线', s:'3', run:function(){ go('timeline'); } },
+    { t:'去日历', s:'4', run:function(){ go('cal'); } },
+    { t:'去流程图', s:'5', run:function(){ go('flow'); } },
+    { t:'去工具', s:'6', run:function(){ go('tools'); } },
+    { t:'去关于', s:'7', run:function(){ go('about'); } },
+    { t:'复制这个工作台的地址', s:'', run:function(){ try{ navigator.clipboard.writeText(location.href); }catch(e){} toast('地址已复制'); } },
+  ];
+}
+function openPalette(){
+  document.getElementById('palMask').classList.add('on');
+  document.getElementById('palInput').value = '';
+  renderPalette();
+  setTimeout(function(){ document.getElementById('palInput').focus(); }, 30);
+}
+function closePalette(){ document.getElementById('palMask').classList.remove('on'); }
+function renderPalette(){
+  const q = document.getElementById('palInput').value.trim();
+  const cmds = commands().filter(function(c){ return !q || c.t.indexOf(q) >= 0 || (c.s && c.s.indexOf(q) >= 0); });
+  const ps = WB.search(state.projects || [], q).slice(0, 8).map(function(p){
+    return { t:p.name, s:'项目 · ' + WB.statusOf(p) + ' · ' + WB.progress(p) + '%', run:function(){ openProject(p.id); } };
+  });
+  palItems = cmds.concat(ps); palIdx = 0; paintPalette();
+}
+function paintPalette(){
+  document.getElementById('palList').innerHTML = palItems.length ? palItems.map(function(it, i){
+    return '<div class="pal-item ' + (i === palIdx ? 'on' : '') + '" onclick="palRun(' + i + ')">' +
+      esc(it.t) + '<small>' + esc(it.s || '') + '</small></div>';
+  }).join('') : '<div class="empty" style="padding:22px">没有匹配的。试试 新建 / 周报 / 日历 / 项目名。</div>';
+}
+function palRun(i){ const it = palItems[i]; if(!it) return; closePalette(); setTimeout(function(){ it.run(); }, 10); }
+function palKey(e){
+  if(e.key === 'ArrowDown'){ e.preventDefault(); palIdx = Math.min(palItems.length - 1, palIdx + 1); paintPalette(); }
+  else if(e.key === 'ArrowUp'){ e.preventDefault(); palIdx = Math.max(0, palIdx - 1); paintPalette(); }
+  else if(e.key === 'Enter'){ e.preventDefault(); palRun(palIdx); }
+  else if(e.key === 'Escape'){ closePalette(); }
+}
+
+/* 十条自检 */
+function loadChecks(){ try{ return JSON.parse(localStorage.getItem(CK_KEY) || '{}'); }catch(e){ return {}; } }
+function renderChecklist(){
+  const c = loadChecks();
+  document.getElementById('checklist').innerHTML = WB.CHECKLIST.map(function(x){
+    return '<label class="ck ' + (c[x.id] ? 'done' : '') + '">' +
+      '<input type="checkbox" ' + (c[x.id] ? 'checked' : '') + ' onchange="toggleCheck(\'' + x.id + '\', this.checked)">' +
+      '<span>' + esc(x.text) + '</span></label>';
+  }).join('');
+  document.getElementById('ckMeta').textContent = WB.CHECKLIST.filter(function(x){ return c[x.id]; }).length + ' / ' + WB.CHECKLIST.length;
+}
+function toggleCheck(id, v){
+  const c = loadChecks();
+  if(v) c[id] = 1; else delete c[id];
+  localStorage.setItem(CK_KEY, JSON.stringify(c));
+  renderChecklist();
+  if(v && WB.CHECKLIST.every(function(x){ return c[x.id]; })) toast('十条全过，可以交给别人用了');
+}
+
+/* 快捷键 */
+document.addEventListener('keydown', function(e){
+  const tag = (e.target.tagName || '').toLowerCase();
+  const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+  if((e.metaKey || e.ctrlKey) && String(e.key).toLowerCase() === 'k'){ e.preventDefault(); openPalette(); return; }
+  if(e.key === 'Escape'){ closePalette(); closeReport(); return; }
+  if(typing) return;
+  if(e.key === '/'){ e.preventDefault(); openPalette(); return; }
+  const views = ['board','kanban','timeline','cal','flow','tools','about'];
+  if(/^[1-7]$/.test(e.key)){ go(views[Number(e.key) - 1]); return; }
+  const k = String(e.key).toLowerCase();
+  if(k === 'n'){ e.preventDefault(); newProject(); }
+  else if(k === 'd'){ themeToggle(); }
+  else if(k === 'r'){ openReport(); }
+}, true);
+
+/* 让基础渲染每次也带上增强层 */
+function renderExtras(){ renderAttn(); renderFocus(); renderTimeline(); renderChecklist(); }
+const _renderBase = window.render;
+window.render = function(){ _renderBase(); renderExtras(); };
+
+applyTheme(localStorage.getItem(THEME_KEY) || 'light');
 render();
 </script>
 </body>

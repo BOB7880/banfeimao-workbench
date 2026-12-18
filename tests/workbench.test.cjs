@@ -73,3 +73,163 @@ test('导入校验：坏数据要抛出，好数据要补齐字段', () => {
 test('每个里程碑都挂了工具名', () => {
   WB.STEPS.forEach(s => assert.ok(s.tool && s.tool.length > 0));
 });
+
+/* ---------- v3：时间账 / 欠账 / 时间线 / 周报 / 校验迁移 ---------- */
+
+const D18 = new Date(2026, 11, 18);
+
+test('时间账：每格记分钟，加起来是这一单的实际投入', () => {
+  const p = WB.newProject('x', D18);
+  p.minutes = { intake: 30, profile: 45, check: '15', produce: -5, deliver: 0 };
+  assert.equal(WB.stepMinutes(p, 'intake'), 30);
+  assert.equal(WB.stepMinutes(p, 'check'), 15);
+  assert.equal(WB.stepMinutes(p, 'produce'), 0);
+  assert.equal(WB.minutesOf(p), 90);
+});
+
+test('时间账：合计小时的中文写法', () => {
+  assert.equal(WB.hoursText(0), '0 分钟');
+  assert.equal(WB.hoursText(45), '45 分钟');
+  assert.equal(WB.hoursText(60), '1 小时');
+  assert.equal(WB.hoursText(135), '2 小时 15 分钟');
+  const a = WB.newProject('a', D18); a.minutes = { intake: 30 };
+  const b = WB.newProject('b', D18); b.minutes = { intake: 45 };
+  assert.equal(WB.totalMinutes([a, b]), 75);
+});
+
+test('欠账：超期 / 今天 / 七天内 / 卡住，各归各桶', () => {
+  const late = WB.newProject('超期', D18); late.due = '2026-12-16'; late.createdAt = '2026-12-10';
+  const now  = WB.newProject('今天', D18); now.due = '2026-12-18'; now.createdAt = '2026-12-10';
+  const soon = WB.newProject('近期', D18); soon.due = '2026-12-22'; soon.createdAt = '2026-12-10';
+  const far  = WB.newProject('远期', D18); far.due = '2027-01-20'; far.createdAt = '2026-12-10';
+  const stuck = WB.newProject('卡住', D18); stuck.status = '阻塞'; stuck.due = '2026-12-22'; stuck.createdAt = '2026-12-10';
+  const done = WB.newProject('已完成', D18); done.status = '完成'; done.due = '2026-12-10'; done.createdAt = '2026-12-01';
+  const b = WB.dueBuckets([late, now, soon, far, stuck, done], D18);
+  assert.deepEqual(b.overdue.map(p => p.name), ['超期']);
+  assert.deepEqual(b.today.map(p => p.name), ['今天']);
+  assert.deepEqual(b.week.map(p => p.name), ['近期', '卡住']);
+  assert.deepEqual(b.stuck.map(p => p.name), ['卡住']);
+  assert.equal(b.overdue.length + b.today.length + b.week.length, 4);
+});
+
+test('欠账：没有截止日的项目不进任何桶', () => {
+  const p = WB.newProject('无期限', D18);
+  const b = WB.dueBuckets([p], D18);
+  assert.equal(Object.values(b).every(a => a.length === 0), true);
+});
+
+test('交付节奏：未来八周按截止日分桶', () => {
+  const mk = (name, due) => { const p = WB.newProject(name, D18); p.due = due; p.createdAt = '2026-12-10'; return p; };
+  const h = WB.dueHistogram([mk('a', '2026-12-19'), mk('b', '2026-12-30'), mk('c', '2027-02-10'), mk('d', '2026-12-01')], D18, 8);
+  assert.equal(h.length, 8);
+  assert.equal(h[0].count, 1);
+  assert.equal(h[1].count, 1);
+  assert.equal(h[0].label, '本周');
+  assert.equal(h[1].label, '+1周');
+  assert.equal(h.reduce((a, x) => a + x.count, 0), 3);
+});
+
+test('时间线：横条的左边与宽度按天算', () => {
+  const p = WB.newProject('x', D18); p.createdAt = '2026-12-18'; p.due = '2027-01-01';
+  const rows = WB.ganttRows([p], D18, 42);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].left, 0);
+  assert.equal(rows[0].width, 35.7);
+  assert.equal(rows[0].overdue, false);
+  assert.equal(rows[0].daysLeft, 14);
+});
+
+test('时间线：已经过期的项目标红，没有截止日的不画', () => {
+  const late = WB.newProject('超期', D18); late.createdAt = '2026-12-05'; late.due = '2026-12-16';
+  const none = WB.newProject('没有日期', D18);
+  const rows = WB.ganttRows([late, none], D18, 42);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].overdue, true);
+  assert.ok(rows[0].width >= 2);
+});
+
+test('搜索：项目名 / 下一步 / 里程碑记录 / 交付物都能搜到', () => {
+  const a = WB.newProject('社区烘焙店', D18);
+  a.next = '补上店在哪'; a.steps.check.note = '体检 63 分';
+  a.deliverables = [{ name: '小红书图文', evidence: '已存' }];
+  const b = WB.newProject('美甲店', D18); b.status = '阻塞';
+  assert.equal(WB.search([a, b], '烘焙').length, 1);
+  assert.equal(WB.search([a, b], '体检').length, 1);
+  assert.equal(WB.search([a, b], '图文').length, 1);
+  assert.equal(WB.search([a, b], '阻塞').length, 1);
+  assert.equal(WB.search([a, b], '').length, 2);
+  assert.equal(WB.search([a, b], '不存在的东西').length, 0);
+});
+
+test('周报：能直接粘的 Markdown，含欠账与每单进度', () => {
+  const a = WB.newProject('社区烘焙店', D18);
+  a.createdAt = '2026-12-05'; a.due = '2026-12-20'; a.status = '部分交付';
+  a.next = '补上店在哪'; a.minutes = { intake: 30, produce: 90 };
+  WB.STEPS.slice(0, 4).forEach(s => { a.steps[s.key].done = true; });
+  const md = WB.weeklyReport([a], D18);
+  assert.ok(md.startsWith('# 门店活动交付周报 · 2026-12-18'));
+  assert.ok(md.includes('社区烘焙店'));
+  assert.ok(md.includes('4/6'));
+  assert.ok(md.includes('还缺：交付 回看'));
+  assert.ok(md.includes('2 小时'));
+  assert.ok(md.includes('七天内到期（1）'));
+  assert.ok(md.includes('下一步：补上店在哪'));
+});
+
+test('周报：什么都没有的时候不编，写没有欠账', () => {
+  const md = WB.weeklyReport([], D18);
+  assert.ok(md.includes('没有欠账'));
+  assert.ok(md.includes('项目 0 个'));
+});
+
+test('校验：坏数据给出具体错在哪', () => {
+  const bad = WB.validate({ projects: [{ name: 'a', due: '2026/12/18' }] });
+  assert.equal(bad.ok, false);
+  assert.ok(bad.errors.join(' ').includes('YYYY-MM-DD'));
+  const bad2 = WB.validate({ projects: [{ name: 'a', minutes: { intake: 'abc' } }] });
+  assert.equal(bad2.ok, false);
+  assert.equal(WB.validate(null).ok, false);
+  assert.equal(WB.validate({ foo: 1 }).ok, false);
+  const good = WB.validate({ projects: [{ name: 'a', due: '2026-12-18', minutes: { intake: 30 } }] });
+  assert.equal(good.ok, true);
+  const warn = WB.validate({ projects: [{ name: '', status: '乱写' }] });
+  assert.equal(warn.ok, true);
+  assert.equal(warn.warnings.length, 2);
+});
+
+test('迁移：老数据没有版本号也能读，补上建档日和工时', () => {
+  const old = { projects: [{ id: 'p1', name: '老项目', status: '进行中', due: '2026-12-20', steps: { intake: { done: true, note: '值得接' } } }] };
+  const s = WB.normalize(old);
+  assert.equal(s.schemaVersion, WB.SCHEMA_VERSION);
+  assert.equal(s.projects[0].createdAt, '2026-12-20');
+  assert.deepEqual(s.projects[0].minutes, {});
+  assert.equal(s.projects[0].steps.intake.done, true);
+  assert.equal(WB.migrate({ projects: [] }).schemaVersion, 2);
+});
+
+test('迁移：新数据来回一遍不丢字段', () => {
+  const p = WB.newProject('往返', D18);
+  p.createdAt = '2026-12-01'; p.due = '2026-12-24'; p.minutes = { check: 25 }; p.next = '等确认';
+  const back = WB.normalize(JSON.parse(JSON.stringify({ schemaVersion: 2, projects: [p] })));
+  const q = back.projects[0];
+  assert.equal(q.createdAt, '2026-12-01');
+  assert.equal(q.due, '2026-12-24');
+  assert.equal(q.minutes.check, 25);
+  assert.equal(q.next, '等确认');
+  assert.equal(WB.minutesOf(q), 25);
+});
+
+test('自检清单：十条，够一条条勾', () => {
+  assert.equal(WB.CHECKLIST.length, 10);
+  assert.equal(new Set(WB.CHECKLIST.map(c => c.id)).size, 10);
+  WB.CHECKLIST.forEach(c => assert.ok(c.text.length > 8));
+});
+
+test('时间线：窗口可以往前开两周，今天的竖线落在 25%', () => {
+  const p = WB.newProject('x', D18); p.createdAt = '2026-12-04'; p.due = '2027-01-01';
+  const rows = WB.ganttRows([p], D18, 56, -14);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].left, 0);
+  assert.equal(rows[0].width, 51.8);
+  assert.equal(rows[0].daysLeft, 14);
+});
