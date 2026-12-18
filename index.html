@@ -163,6 +163,13 @@
   .kv:last-child{border-bottom:none}
   .kv b{color:var(--ink);flex:0 0 90px}
 
+
+  /* 公众号二维码 */
+  .qrrow{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .qrrow img{width:104px;height:104px;border-radius:12px;border:1px solid var(--line);background:#fff;flex:none}
+  .qrrow b{display:block;font-size:14.5px;margin-bottom:4px}
+  .qrrow span{font-size:13px;color:var(--ink2);line-height:1.6}
+
   /* 广告 */
   .ad{background:linear-gradient(135deg,#F6F3FF 0%,#EEF3FF 100%);border:1px solid #E1DBFF;border-radius:var(--r);padding:20px 22px;margin-bottom:16px}
   .ad .adt{font-size:12px;font-weight:700;color:var(--brand2);letter-spacing:.08em}
@@ -505,6 +512,16 @@
         <div class="kv"><b>怎么跑</b><span>静态 HTML，数据存本地浏览器（localStorage），不联网、不上传、不注册</span></div>
         <div class="kv"><b>开放方式</b><span>链接直接打开就是自己的空工作台；可导出 JSON 备份和给别人</span></div>
         <div class="kv"><b>边界</b><span>示例数据全部脱敏；真实门店数据只存在你自己的浏览器里</span></div>
+      </div></div>
+      <div class="card"><div class="pad">
+        <div class="ct"><h2>关注公众号</h2><span class="meta">有问题在那边留言更快</span></div>
+        <div class="qrrow">
+          <img src="assets/wechat-qr.png" alt="半肥猫 AI 研习社 公众号二维码" width="132" height="132" loading="lazy">
+          <div>
+            <b>半肥猫 AI 研习社</b>
+            <span>把 AI 用到门店这门生意里的实操笔记。写工具，也写踩过的坑。</span>
+          </div>
+        </div>
       </div></div>
       <div class="card"><div class="pad">
         <div class="ct"><h2>用完了说一句</h2><span class="meta">反馈会进 GitHub Issues</span></div>

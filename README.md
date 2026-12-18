@@ -163,6 +163,12 @@ CI：`.github/workflows/test.yml`，每次推送都跑一遍单测加文件体�
 这是一个**练手 demo**：一条任务流、四份脱敏示例、六个视图。真要拿去做流量、做内容、做视频，去官网看正经产品 →
 [紫鲸 AI 工作台](https://www.zjai.ink/product/workbench/) · [紫鲸 AI 发布助手](https://www.zjai.ink/product/browser/) · [紫鲸变色龙 · AI 视频](https://www.zjai.ink/product/video/)
 
+## 关注公众号
+
+![半肥猫 AI 研习社](assets/wechat-qr.png)
+
+微信扫一下，或者长按识别。写工具，也写踩过的坑。
+
 ## 许可
 
 MIT
