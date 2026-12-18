@@ -233,3 +233,88 @@ test('时间线：窗口可以往前开两周，今天的竖线落在 25%', () =
   assert.equal(rows[0].width, 51.8);
   assert.equal(rows[0].daysLeft, 14);
 });
+
+/* ---------- v4：主题 / 模块 / 模板 / 回收站 / 动作记录 ---------- */
+
+test('设置：默认值齐全，主题只有三种', () => {
+  const d = WB.settingsDefault();
+  assert.equal(d.onboarded, false);
+  assert.equal(d.theme, 'light');
+  assert.equal(d.density, 'cozy');
+  assert.equal(d.readonly, false);
+  assert.equal(WB.THEMES.length, 3);
+  assert.equal(WB.MODULES.length, 5);
+});
+
+test('设置：乱填的主题和密度回落到默认，模块布尔值归一', () => {
+  const s = WB.normalizeSettings({ theme: '乱写', density: 'x', industry: 'nope', modules: { attn: false, flow: 'whatever' }, onboarded: 1 });
+  assert.equal(s.theme, 'light');
+  assert.equal(s.density, 'cozy');
+  assert.equal(s.industry, 'bakery');
+  assert.equal(s.modules.attn, false);
+  assert.equal(s.modules.flow, true);
+  assert.equal(s.modules.list, true);
+  assert.equal(s.onboarded, true);
+  assert.equal(WB.normalizeSettings(null).theme, 'light');
+  assert.equal(WB.normalizeSettings('x').modules.feed, true);
+});
+
+test('行业模板：四套，每套都给前三格一句话', () => {
+  assert.equal(WB.TEMPLATES.length, 4);
+  WB.TEMPLATES.forEach(t => {
+    assert.ok(t.name && t.note);
+    assert.ok(t.steps.intake && t.steps.profile && t.steps.produce);
+  });
+});
+
+test('回收站：删掉的能捞回来，位置回到最前面', () => {
+  const a = WB.newProject('甲', D18), b = WB.newProject('乙', D18);
+  let state = { projects: [a, b], trash: [] };
+  state = WB.deleteProject(state, a.id);
+  assert.equal(state.projects.length, 1);
+  assert.equal(state.trash.length, 1);
+  assert.equal(state.trash[0].project.name, '甲');
+  assert.equal(state.trash[0].deletedAt, WB.ymd(new Date()));
+  state = WB.restoreProject(state, a.id);
+  assert.equal(state.projects.length, 2);
+  assert.equal(state.projects[0].name, '甲');
+  assert.equal(state.trash.length, 0);
+});
+
+test('回收站：删不存在的项目不动数据，清空只清回收站', () => {
+  const a = WB.newProject('甲', D18);
+  const s1 = WB.deleteProject({ projects: [a], trash: [] }, '不存在');
+  assert.equal(s1.projects.length, 1);
+  let s2 = WB.deleteProject({ projects: [a], trash: [] }, a.id);
+  s2 = WB.emptyTrash(s2);
+  assert.equal(s2.trash.length, 0);
+  assert.equal(s2.projects.length, 0);
+  assert.equal(WB.restoreProject({ projects: [], trash: [] }, 'x').trash.length, 0);
+});
+
+test('动作记录：新的在前面，最多留三十条', () => {
+  let list = [];
+  for (let i = 0; i < 40; i++) list = WB.logActivity(list, '第 ' + i + ' 次', '2026-12-18 10:00');
+  assert.equal(list.length, 30);
+  assert.equal(list[0].text, '第 39 次');
+  const one = WB.logActivity(null, '第一件事', '2026-12-18 10:00');
+  assert.equal(one.length, 1);
+  assert.equal(one[0].at, '2026-12-18 10:00');
+});
+
+test('导入导出：回收站与动作记录跟着数据走', () => {
+  const a = WB.newProject('甲', D18); a.due = '2026-12-20';
+  const raw = { projects: [a], trash: [{ project: { id: 'z', name: '删掉的单' }, deletedAt: '2026-12-01' }], activity: [{ text: '拖了卡片', at: '2026-12-18 09:10' }] };
+  const s = WB.normalize(JSON.parse(JSON.stringify(raw)));
+  assert.equal(s.projects.length, 1);
+  assert.equal(s.trash.length, 1);
+  assert.equal(s.trash[0].deletedAt, '2026-12-01');
+  assert.equal(s.activity[0].text, '拖了卡片');
+  assert.equal(WB.validate(s).ok, true);
+});
+
+test('动作记录：时间戳是本地时间，格式固定', () => {
+  assert.match(WB.stamp(new Date(2026, 11, 18, 17, 43)), /^2026-12-18 17:43$/);
+  const one = WB.logActivity([], '记一条');
+  assert.match(one[0].at, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
+});

@@ -283,7 +283,102 @@
         due, createdAt, minutes, steps, deliverables,
       };
     });
-    return { schemaVersion: SCHEMA_VERSION, projects };
+    const trash = (Array.isArray(src.trash) ? src.trash : [])
+      .filter(t => t && t.project)
+      .map(t => ({ project: normalize({ projects: [t.project] }).projects[0], deletedAt: /^\d{4}-\d{2}-\d{2}$/.test(String(t.deletedAt || '')) ? t.deletedAt : ymd(new Date()) }));
+    const activity = (Array.isArray(src.activity) ? src.activity : [])
+      .filter(a => a && typeof a.text === 'string')
+      .slice(0, 30)
+      .map(a => ({ text: String(a.text).slice(0, 160), at: String(a.at || '') }));
+    return { schemaVersion: SCHEMA_VERSION, projects, trash, activity };
+  }
+
+
+  /* ---------- 主题 / 模块 / 行业模板：让工作台能被别人调成自己的样子 ---------- */
+  const THEMES = [
+    { id:'light', name:'工作台白', hint:'默认，白天看着舒服' },
+    { id:'dark',  name:'深夜紫',   hint:'晚上不刺眼' },
+    { id:'auto',  name:'跟随系统', hint:'系统深色就深色' },
+  ];
+  const MODULES = [
+    { key:'attn', name:'今天要先处理', desc:'超期、今天到期、七天内、卡住了四个桶' },
+    { key:'spark', name:'未来八周节奏', desc:'首屏右边那排小柱子' },
+    { key:'flow', name:'任务流六格', desc:'六个里程碑各走到几个项目' },
+    { key:'list', name:'项目列表', desc:'每单一条，带进度条和状态徽章' },
+    { key:'feed', name:'最近动手记录', desc:'谁在什么时候改了哪一单' },
+  ];
+  const DENSITIES = [
+    { id:'cozy', name:'宽松' },
+    { id:'tight', name:'紧凑' },
+  ];
+  const TEMPLATES = [
+    { id:'bakery', name:'烘焙店', note:'开业活动', steps:{ intake:'高频、有到店理由', profile:'店址、招牌品、老板原话', produce:'方案、私信、图文、短视频' } },
+    { id:'nail',   name:'美甲店', note:'周末活动', steps:{ intake:'老客复购型活动', profile:'客单价、常做款式、复购周期', produce:'方案、私信、图文、封面' } },
+    { id:'flower', name:'花艺工作室', note:'节日活动', steps:{ intake:'活动型，有到店理由', profile:'花材、档期、赠品规则', produce:'方案、私信、图文、短视频' } },
+    { id:'coffee', name:'咖啡店', note:'跨年活动', steps:{ intake:'高频复购，值得接', profile:'门店位置、主打产品、客流时间', produce:'方案、私信、图文、短视频' } },
+  ];
+
+  function settingsDefault() {
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      onboarded: false,
+      theme: 'light',
+      density: 'cozy',
+      readonly: false,
+      industry: 'bakery',
+      modules: { attn: true, spark: true, flow: true, list: true, feed: true },
+    };
+  }
+  function normalizeSettings(raw) {
+    const d = settingsDefault();
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return d;
+    const out = Object.assign({}, d, raw);
+    out.schemaVersion = SCHEMA_VERSION;
+    out.onboarded = !!raw.onboarded;
+    out.readonly = !!raw.readonly;
+    out.theme = THEMES.some(t => t.id === raw.theme) ? raw.theme : d.theme;
+    out.density = DENSITIES.some(x => x.id === raw.density) ? raw.density : d.density;
+    out.industry = TEMPLATES.some(t => t.id === raw.industry) ? raw.industry : d.industry;
+    const mods = {};
+    MODULES.forEach(m => { mods[m.key] = !(raw.modules && raw.modules[m.key] === false); });
+    out.modules = mods;
+    return out;
+  }
+
+  /* ---------- 回收站：删错了能捞回来 ---------- */
+  function deleteProject(state, id) {
+    const ps = (state && state.projects) || [];
+    const hit = ps.find(p => p.id === id);
+    if (!hit) return state;
+    const when = ymd(new Date());
+    return Object.assign({}, state, {
+      projects: ps.filter(p => p.id !== id),
+      trash: [{ project: hit, deletedAt: when }].concat(state && Array.isArray(state.trash) ? state.trash : []),
+    });
+  }
+  function restoreProject(state, id) {
+    const trash = (state && state.trash) || [];
+    const hit = trash.find(t => t.project && t.project.id === id);
+    if (!hit) return state;
+    return Object.assign({}, state, {
+      trash: trash.filter(t => !(t.project && t.project.id === id)),
+      projects: [hit.project].concat(state.projects || []),
+    });
+  }
+  function emptyTrash(state) {
+    return Object.assign({}, state, { trash: [] });
+  }
+
+  /* ---------- 最近动手记录 ---------- */
+  function stamp(d) {
+    const t = d || new Date();
+    const p = n => String(n).padStart(2, '0');
+    return t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate()) + ' ' + p(t.getHours()) + ':' + p(t.getMinutes());
+  }
+  function logActivity(list, text, at) {
+    const arr = Array.isArray(list) ? list.slice() : [];
+    arr.unshift({ text: String(text || ''), at: at || stamp() });
+    return arr.slice(0, 30);
   }
 
   function newProject(name, today) {
@@ -295,7 +390,8 @@
   }
 
   return {
-    SCHEMA_VERSION, STEPS, STATUSES, BADGE, CHECKLIST,
+    SCHEMA_VERSION, STEPS, STATUSES, BADGE, CHECKLIST, THEMES, MODULES, DENSITIES, TEMPLATES,
+    settingsDefault, normalizeSettings, deleteProject, restoreProject, emptyTrash, logActivity, stamp,
     uid, esc, doneSteps, progress, statusOf, badgeOf, stats, stepCounts, groupByStatus,
     stepMinutes, minutesOf, totalMinutes, hoursText,
     dueBuckets, dueHistogram, ganttRows, search, weeklyReport,

@@ -259,6 +259,47 @@
   html[data-theme="dark"] .cell.today{background:var(--brand-soft)}
   html[data-theme="dark"] .toast{background:#EAEDF7;color:#121014}
 
+
+  /* v4：向导 / 设置 / 回收站 / 动作记录 / 只读 / 自测 */
+  .wiz .pal{width:min(720px,94vw)}
+  .wiz-body{padding:20px 22px 6px}
+  .wiz-steps{display:flex;gap:8px;margin-bottom:16px}
+  .wiz-steps i{height:5px;flex:1;border-radius:999px;background:var(--line);transition:.2s}
+  .wiz-steps i.on{background:linear-gradient(90deg,var(--brand),var(--brand2))}
+  .wiz h3{font-size:18px;margin:0 0 4px}
+  .wiz p.wsub{font-size:13.5px;color:var(--ink2);margin:0 0 16px}
+  .opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;cursor:pointer;transition:.14s}
+  .opt:hover{border-color:#C9BBFF;background:#FBFAFF}
+  .opt.on{border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 3px rgba(109,74,255,.12)}
+  .opt b{font-size:14.5px;display:block}
+  .opt span{font-size:12.5px;color:var(--ink3);display:block;margin-top:2px}
+  .opt .sw{width:22px;height:22px;border-radius:7px;flex:none;margin-top:2px;border:1px solid rgba(0,0,0,.06)}
+  .sw.light{background:linear-gradient(135deg,#FFFFFF,#EDEFF6)}
+  .sw.dark{background:linear-gradient(135deg,#1B2030,#0D0F16)}
+  .sw.auto{background:linear-gradient(135deg,#FFFFFF 0 50%,#1B2030 50% 100%)}
+  .wiz-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 22px;border-top:1px solid var(--line)}
+  .feed{padding:2px 0}
+  .fd{display:flex;gap:11px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line2);font-size:13.5px;color:var(--ink2)}
+  .fd:last-child{border-bottom:none}
+  .fd i{width:7px;height:7px;border-radius:999px;background:var(--brand);flex:none}
+  .fd time{margin-left:auto;font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .d-tight .proj{padding:10px 18px}
+  .d-tight .step{padding:11px 14px;margin-bottom:7px}
+  .d-tight .kcard{padding:9px 10px;margin-bottom:7px}
+  body.ro .main input:not([type=checkbox]), body.ro .main select, body.ro .main textarea{pointer-events:none;background:#F7F8FC;color:var(--ink2)}
+  body.ro .kcard{cursor:default}
+  .robar{display:none;background:var(--warn-bg);color:var(--warn);font-size:13px;font-weight:700;padding:9px 16px;border-radius:12px;margin-bottom:14px}
+  body.ro .robar{display:block}
+  html[data-theme="dark"] .opt:hover{background:#1E2434;border-color:#3A2F70}
+  html[data-theme="dark"] .opt.on{background:#241E4A}
+  .st-panel{position:fixed;inset:0;background:rgba(12,14,22,.5);backdrop-filter:blur(3px);display:none;z-index:70;align-items:flex-start;justify-content:center;padding-top:6vh}
+  .st-panel.on{display:flex}
+  .st-card{width:min(760px,94vw);max-height:86vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px rgba(16,24,40,.3)}
+  .st-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .st-row{display:flex;gap:10px;align-items:center;padding:8px 20px;font-size:13.5px;border-bottom:1px solid var(--line2)}
+  .st-row b{margin-left:auto;font-size:12.5px}
+  .st-row.ok b{color:var(--ok)} .st-row.bad b{color:var(--bad)}
+
   @media print{
     .side,.top-right,.pal-mask,.toast,.attn,.nav{display:none!important}
     .app{grid-template-columns:1fr} .view{display:block!important;page-break-after:always}
@@ -314,6 +355,7 @@
       </div>
       <div class="top-right topbtns">
         <button class="sm" onclick="openPalette()">⌘K 搜索</button>
+        <button class="sm" onclick="openSettings()">设置</button>
         <button class="sm" onclick="themeToggle()" id="themeBtn">深色</button>
         <span class="pill"><b>本地存储</b> · 不上传 · 不注册</span>
       </div>
@@ -339,6 +381,7 @@
           </div>
         </div>
       </div>
+      <div class="robar">只读演示模式：可以点、可以看，改不了数据。在“设置”里能关掉。</div>
       <div id="focusBox"></div>
 
       <div class="card"><div class="pad">
@@ -353,6 +396,11 @@
         </div></div>
         <div id="plist"></div>
       </div>
+
+      <div class="card" id="feedCard"><div class="pad">
+        <div class="ct"><h2>最近动手记录</h2><span class="meta">改完就记一条，最多留三十条</span></div>
+        <div class="feed" id="feed"></div>
+      </div></div>
     </section>
 
     <!-- 看板 -->
@@ -438,11 +486,16 @@
         <div class="note2">这十条是拿「难用」拆出来的验收条目，勾完才算能交给别人用。勾选状态存在你自己的浏览器里。</div>
       </div></div>
       <div class="card"><div class="pad">
-        <div class="ct"><h2>迭代记录</h2><span class="meta">一天三版，每版都留了旧文件</span></div>
+        <div class="ct"><h2>迭代记录</h2><span class="meta">四版都留了旧文件，每版都能跑完一单</span></div>
         <div class="kv"><b>v1</b><span>一屏看板：四张统计卡、六个里程碑、项目列表。文件留档 <code>index.v1.html</code></span></div>
         <div class="kv"><b>v2</b><span>加看板拖拽、月历、流程图三个视图；领域逻辑抽成 <code>workbench.js</code>；开 10 条单测</span></div>
         <div class="kv"><b>v3</b><span>加时间账、欠账清单、时间线视图、命令面板、周报生成、深色模式、数据校验与迁移；单测 24 条</span></div>
+        <div class="kv"><b>v4</b><span>加首次向导（行业模板 / 配色 / 首屏模块）、设置面板、回收站、最近动手记录、只读演示模式；单测 33 条，浏览器端自测 60 条断言</span></div>
         <div class="note2">每一版都是能跑完一单的：先跑通一条流，再往上长东西。</div>
+      </div></div>
+      <div class="card" id="trashCard"><div class="pad">
+        <div class="ct"><h2>回收站</h2><span class="meta">删掉的单子还能捞回来</span></div>
+        <div id="trashBox"></div>
       </div></div>
       <div class="card"><div class="pad">
         <div class="ct"><h2>数据</h2><span class="meta">存在你这台电脑的浏览器里</span></div>
@@ -617,7 +670,14 @@ function pickFlow(k){ flowPick = (flowPick === k) ? null : k; renderFlow(); }
 /* ---------- 项目 ---------- */
 function newProject(){
   const p = WB.newProject('未命名项目');
-  state.projects.unshift(p); save(); openProject(p.id);
+  const tpl = (window.WB && WB.TEMPLATES ? WB.TEMPLATES.filter(t => t.id === (window.S ? S.industry : 'bakery'))[0] : null);
+  if(tpl){
+    Object.keys(tpl.steps).forEach(function(k){ if(p.steps[k]) p.steps[k].note = tpl.steps[k]; });
+    p.note = '按「' + tpl.name + '」模板起的，' + tpl.note;
+  }
+  state.projects.unshift(p);
+  state.activity = WB.logActivity(state.activity, '新建了一单' + (tpl ? '（' + tpl.name + '模板）' : ''));
+  save(); openProject(p.id);
 }
 const DEMO = [
   { id:'demo-a', name:'示例 · 社区烘焙店', note:'开业活动（脱敏示例）', status:'部分交付', due:'2026-12-20', createdAt:'2026-12-08',
@@ -700,7 +760,13 @@ function renameProject(v){ cur.name=v; save(); render(); }
 function setStatus(v){ cur.status=v; save(); render(); }
 function setDue(v){ cur.due=v; save(); render(); }
 function setNext(v){ cur.next=v; save(); }
-function delProject(){ if(!confirm('删除这个项目？')) return; state.projects = state.projects.filter(p=>p.id!==cur.id); save(); cur=null; go('board'); render(); }
+function delProject(){
+  if(!confirm('删除这个项目？会先进回收站，能捞回来。')) return;
+  const name = cur.name;
+  state = WB.deleteProject(state, cur.id);
+  state.activity = WB.logActivity(state.activity, '删掉了「' + name + '」，进回收站');
+  save(); cur = null; go('board'); render();
+}
 function wipe(){ if(!confirm('清空全部项目？')) return; state.projects=[]; save(); render(); }
 
 function exportJSON(){
@@ -957,6 +1023,233 @@ window.render = function(){ _renderBase(); renderExtras(); };
 
 applyTheme(localStorage.getItem(THEME_KEY) || 'light');
 render();
+</script>
+<div class="pal-mask wiz" id="wizMask">
+  <div class="pal">
+    <div class="wiz-body">
+      <div class="wiz-steps"><i id="wz-dot0"></i><i id="wz-dot1"></i><i id="wz-dot2"></i><i id="wz-dot3"></i></div>
+      <div id="wizContent"></div>
+    </div>
+    <div class="wiz-foot">
+      <button class="sm" id="wizBack" onclick="wizGo(-1)">上一步</button>
+      <span class="meta" id="wizHint">四步，一分钟，之后随时能在设置里改</span>
+      <button class="sm primary" id="wizNext" onclick="wizGo(1)">下一步</button>
+    </div>
+  </div>
+</div>
+
+<div class="pal-mask" id="setMask" onclick="if(event.target===this)closeSettings()">
+  <div class="pal">
+    <div style="padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center">
+      <b style="font-size:15px">设置</b>
+      <button class="sm" onclick="closeSettings()">关</button>
+    </div>
+    <div id="setBody" style="padding:16px 18px 20px"></div>
+  </div>
+</div>
+
+<div class="st-panel" id="stPanel" onclick="if(event.target===this)document.getElementById('stPanel').classList.remove('on')">
+  <div class="st-card">
+    <div class="st-head">
+      <b style="font-size:15px">浏览器端自测</b>
+      <span><button class="sm" onclick="document.getElementById('stPanel').classList.remove('on')">关</button></span>
+    </div>
+    <div id="stBody"></div>
+  </div>
+</div>
+
+<script src="selftest.js"></script>
+
+<script>
+/* ================= v4 增强层：向导 / 设置 / 回收站 / 动作记录 / 只读 ================= */
+const SET_KEY = 'bfm-settings-v1';
+let S = WB.settingsDefault();
+
+function loadSettings(){
+  try{ S = WB.normalizeSettings(JSON.parse(localStorage.getItem(SET_KEY) || 'null')); }catch(e){ S = WB.settingsDefault(); }
+}
+function saveSettings(){ try{ localStorage.setItem(SET_KEY, JSON.stringify(S)); }catch(e){} }
+
+/* 动作记录 */
+function act(text){
+  state.activity = WB.logActivity(state.activity, text);
+  save();
+}
+function renderFeed(){
+  const list = (state.activity || []).slice(0, 8);
+  const box = document.getElementById('feed');
+  const card = document.getElementById('feedCard');
+  if(!S.modules.feed){ card.style.display = 'none'; return; }
+  card.style.display = '';
+  box.innerHTML = list.length ? list.map(function(a){
+    return '<div class="fd"><i></i><span>' + esc(a.text) + '</span><time>' + esc(a.at) + '</time></div>';
+  }).join('') : '<div class="empty" style="padding:18px">还没有记录。新建一单，或者载入示例试试。</div>';
+}
+
+/* 设置应用 */
+function applySettings(){
+  const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const t = S.theme === 'auto' ? (sysDark ? 'dark' : 'light') : S.theme;
+  applyTheme(t);
+  document.body.classList.toggle('ro', !!S.readonly);
+  document.documentElement.classList.toggle('d-tight', S.density === 'tight');
+  document.querySelectorAll('.kcard').forEach(function(c){ c.setAttribute('draggable', S.readonly ? 'false' : 'true'); });
+}
+function renderModules(){
+  const c = document.getElementById('attnChips');
+  const attnCard = c && c.closest('.attn');
+  if(attnCard) attnCard.style.display = S.modules.attn ? '' : 'none';
+  const spark = document.getElementById('spark');
+  if(spark) spark.style.display = S.modules.spark ? '' : 'none';
+  const flowCard = document.getElementById('flow') && document.getElementById('flow').closest('.card');
+  if(flowCard) flowCard.style.display = S.modules.flow ? '' : 'none';
+  const listCard = document.getElementById('plist') && document.getElementById('plist').closest('.card');
+  if(listCard) listCard.style.display = S.modules.list ? '' : 'none';
+}
+
+/* 回收站 */
+function renderTrash(){
+  const box = document.getElementById('trashBox');
+  const list = state.trash || [];
+  if(!list.length){ box.innerHTML = '<div class="empty" style="padding:18px">回收站是空的。</div>'; return; }
+  box.innerHTML = list.map(function(t){
+    return '<div class="dv" style="align-items:center">' +
+      '<span style="flex:1;font-size:13.5px;font-weight:700">' + esc(t.project.name) + '</span>' +
+      '<span class="meta">' + esc(t.deletedAt || '') + '</span>' +
+      '<button class="sm" onclick="restoreOne(\'' + t.project.id + '\')">恢复</button></div>';
+  }).join('') + '<div style="margin-top:10px"><button class="sm danger" onclick="emptyTrashAll()">清空回收站</button></div>';
+}
+function restoreOne(id){
+  state = WB.restoreProject(state, id); save(); act('从回收站恢复了一个项目');
+  render(); toast('捞回来了');
+}
+function emptyTrashAll(){
+  if(!confirm('清空回收站？这些就真没了。')) return;
+  state = WB.emptyTrash(state); save(); render(); toast('回收站已清空');
+}
+
+/* 设置面板 */
+function openSettings(){
+  const body = document.getElementById('setBody');
+  body.innerHTML =
+    '<div style="font-size:13px;font-weight:700;margin-bottom:8px">配色</div>' +
+    WB.THEMES.map(function(t){
+      return '<div class="opt ' + (S.theme === t.id ? 'on' : '') + '" onclick="setOpt(\'theme\',\'' + t.id + '\')">' +
+        '<span class="sw ' + t.id + '"></span><span><b>' + t.name + '</b><span>' + t.hint + '</span></span></div>';
+    }).join('') +
+    '<div style="font-size:13px;font-weight:700;margin:16px 0 8px">密度</div>' +
+    WB.DENSITIES.map(function(d){
+      return '<div class="opt ' + (S.density === d.id ? 'on' : '') + '" onclick="setOpt(\'density\',\'' + d.id + '\')">' +
+        '<span><b>' + d.name + '</b></span></div>';
+    }).join('') +
+    '<div style="font-size:13px;font-weight:700;margin:16px 0 8px">首屏显示哪几块</div>' +
+    WB.MODULES.map(function(m){
+      return '<div class="opt ' + (S.modules[m.key] ? 'on' : '') + '" onclick="toggleModule(\'' + m.key + '\')">' +
+        '<span><b>' + m.name + '</b><span>' + m.desc + '</span></span></div>';
+    }).join('') +
+    '<div style="font-size:13px;font-weight:700;margin:16px 0 8px">给别人看</div>' +
+    '<div class="opt ' + (S.readonly ? 'on' : '') + '" onclick="setOpt(\'readonly\', ' + (!S.readonly) + ')">' +
+      '<span><b>只读演示模式</b><span>能点能看，改不了数据。给客户演示时开着</span></span></div>' +
+    '<div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">' +
+      '<button class="sm" onclick="closeSettings(); wizOpen(0)">重跑一次向导</button>' +
+      '<button class="sm" onclick="closeSettings(); openSelftest()">跑一遍浏览器自测</button>' +
+    '</div>';
+  document.getElementById('setMask').classList.add('on');
+}
+function closeSettings(){ document.getElementById('setMask').classList.remove('on'); }
+function setOpt(k, v){ S[k] = v; saveSettings(); applySettings(); openSettings(); toast('已更新'); }
+function toggleModule(k){ S.modules[k] = !S.modules[k]; saveSettings(); applySettings(); renderModules(); renderFeed(); openSettings(); }
+
+/* 首次运行向导 */
+let wizStep = 0;
+const WIZ = ['你主要做什么门店', '挑一套配色', '首屏放哪几块', '确认一下'];
+function wizOpen(step){
+  wizStep = (typeof step === 'number') ? step : 0;
+  document.getElementById('wizMask').classList.add('on');
+  renderWiz();
+}
+function wizGo(d){
+  if(wizStep + d < 0) return;
+  if(wizStep + d >= WIZ.length){ wizDone(); return; }
+  wizStep += d; renderWiz();
+}
+function wizDone(){
+  S.onboarded = true; saveSettings(); applySettings(); renderModules(); renderFeed();
+  document.getElementById('wizMask').classList.remove('on');
+  toast('好了，这就是你的工作台');
+}
+function renderWiz(){
+  for(let i = 0; i < 4; i++){
+    const dot = document.getElementById('wz-dot' + i);
+    if(dot) dot.classList.toggle('on', i <= wizStep);
+  }
+  document.getElementById('wizHint').textContent = '第 ' + (wizStep + 1) + ' / 4 步';
+  document.getElementById('wizNext').textContent = wizStep === WIZ.length - 1 ? '开始用' : '下一步';
+  document.getElementById('wizBack').style.visibility = wizStep === 0 ? 'hidden' : 'visible';
+  const box = document.getElementById('wizContent');
+  let html = '<h3>' + WIZ[wizStep] + '</h3>';
+  if(wizStep === 0){
+    html += '<p class="wsub">选一个，新建项目时前三格会自动带上这句话。以后随时能改。</p>' +
+      WB.TEMPLATES.map(function(t){
+        return '<div class="opt ' + (S.industry === t.id ? 'on' : '') + '" onclick="wizPick(\'industry\',\'' + t.id + '\')">' +
+          '<span><b>' + t.name + '</b><span>' + t.steps.intake + ' · ' + t.note + '</span></span></div>';
+      }).join('');
+  } else if(wizStep === 1){
+    html += '<p class="wsub">挑一个你愿意每天打开的。跟着系统走也可以。</p>' +
+      WB.THEMES.map(function(t){
+        return '<div class="opt ' + (S.theme === t.id ? 'on' : '') + '" onclick="wizPick(\'theme\',\'' + t.id + '\')">' +
+          '<span class="sw ' + t.id + '"></span><span><b>' + t.name + '</b><span>' + t.hint + '</span></span></div>';
+      }).join('');
+  } else if(wizStep === 2){
+    html += '<p class="wsub">不要全选。哪几块你每天真的会看，就留哪几块。</p>' +
+      WB.MODULES.map(function(m){
+        return '<div class="opt ' + (S.modules[m.key] ? 'on' : '') + '" onclick="wizMod(\'' + m.key + '\')">' +
+          '<span><b>' + m.name + '</b><span>' + m.desc + '</span></span></div>';
+      }).join('');
+  } else {
+    const ind = WB.TEMPLATES.filter(function(t){ return t.id === S.industry; })[0];
+    const th = WB.THEMES.filter(function(t){ return t.id === S.theme; })[0];
+    const on = WB.MODULES.filter(function(m){ return S.modules[m.key]; }).map(function(m){ return m.name; });
+    html += '<p class="wsub">看一眼，不满意还能退回去改。</p>' +
+      '<div class="kv"><b>行业模板</b><span>' + (ind ? ind.name : '') + '</span></div>' +
+      '<div class="kv"><b>配色</b><span>' + (th ? th.name : '') + '</span></div>' +
+      '<div class="kv"><b>首屏</b><span>' + (on.length ? on.join(' · ') : '都关了，只剩项目') + '</span></div>' +
+      '<div class="kv"><b>数据</b><span>只存这台电脑的浏览器，不联网、不上传</span></div>';
+  }
+  box.innerHTML = html;
+}
+function wizPick(k, v){ S[k] = v; saveSettings(); applySettings(); renderWiz(); }
+function wizMod(k){ S.modules[k] = !S.modules[k]; saveSettings(); applySettings(); renderModules(); renderWiz(); }
+
+/* 浏览器自测入口 */
+function openSelftest(){ if(window.__runSelftest) window.__runSelftest(true); }
+
+/* 每次渲染后同步设置 */
+const _renderV3 = window.render;
+window.render = function(){ _renderV3(); applySettings(); renderModules(); renderFeed(); renderTrash(); };
+
+/* 关键动作自动记一条 */
+(function(){
+  const labels = {
+    seedDemo: '载入了四份脱敏示例',
+    toggleStep: '改了一个里程碑的勾',
+    setStatus: '改了一单的状态',
+    dropCard: '在看板上拖了一张卡',
+  };
+  Object.keys(labels).forEach(function(n){
+    const f = window[n];
+    if(typeof f !== 'function') return;
+    window[n] = function(){ const r = f.apply(this, arguments); try{ state.activity = WB.logActivity(state.activity, labels[n]); save(); renderFeed(); }catch(e){} return r; };
+  });
+})();
+
+/* 首屏初始化 */
+loadSettings();
+applySettings();
+renderModules();
+renderFeed();
+renderTrash();
+if(!S.onboarded && !(state.projects || []).length) wizOpen(0);
 </script>
 </body>
 </html>
