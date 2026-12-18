@@ -507,6 +507,14 @@
         <div class="kv"><b>边界</b><span>示例数据全部脱敏；真实门店数据只存在你自己的浏览器里</span></div>
       </div></div>
       <div class="card"><div class="pad">
+        <div class="ct"><h2>用完了说一句</h2><span class="meta">反馈会进 GitHub Issues</span></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="sm" onclick="copyFeedback()">复制反馈模板</button>
+          <a class="sm" style="display:inline-block;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:7px 13px;font-size:13px;font-weight:600" href="https://github.com/BOB7880/banfeimao-workbench/issues/new" target="_blank" rel="noopener">去开一个 Issue</a>
+        </div>
+        <div class="note2">模板里会带上你现在这台电脑上的统计：几个项目，几单在跑，走到第几格卡住。不带店名，不带内容，你自己看一眼再发。</div>
+      </div></div>
+      <div class="card"><div class="pad">
         <div class="ct"><h2>这工作台好不好用 · 十条自检</h2><span class="meta" id="ckMeta">0 / 10</span></div>
         <div id="checklist"></div>
         <div class="note2">这十条是拿「难用」拆出来的验收条目，勾完才算能交给别人用。勾选状态存在你自己的浏览器里。</div>
@@ -1272,6 +1280,32 @@ function openSelftest(){ if(window.__runSelftest) window.__runSelftest(true); }
 /* 每次渲染后同步设置 */
 const _renderV3 = window.render;
 window.render = function(){ _renderV3(); applySettings(); renderModules(); renderFeed(); renderTrash(); };
+
+
+/* 反馈模板：只带统计，不带内容 */
+function copyFeedback(){
+  const ps = state.projects || [];
+  const st = WB.stats(ps);
+  const b = WB.dueBuckets(ps);
+  const counts = WB.stepCounts(ps);
+  const stuck = WB.STEPS.filter(function(s){ return counts[s.key] < ps.length; }).map(function(s){ return s.name + ' ' + counts[s.key] + '/' + ps.length; });
+  const text = [
+    '我试了 banfeimao-workbench（门店活动交付工作台），说三句实话：',
+    '',
+    '1. 我卡在哪儿：',
+    '2. 我最想要但没有的：',
+    '3. 我会不会第二次打开：',
+    '',
+    '---',
+    '自动带上的统计（没有店名和内容）：',
+    '项目 ' + st.total + ' 个，进行中 ' + st.running + ' 个，已交付 ' + st.done + ' 个，平均进度 ' + st.avg + '%',
+    '欠账：超期 ' + b.overdue.length + '，今天 ' + b.today.length + '，七天内 ' + b.week.length + '，卡住 ' + b.stuck.length,
+    '六格通过率：' + (stuck.length ? stuck.join('，') : '全通'),
+    '版本：v4.1 · 地址：' + location.origin + location.pathname
+  ].join('\n');
+  try{ navigator.clipboard.writeText(text); }catch(e){}
+  toast('反馈模板已复制，粘到 Issue 里就行');
+}
 
 /* 关键动作自动记一条 */
 (function(){

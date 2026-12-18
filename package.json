@@ -1,0 +1,10 @@
+{
+  "name": "banfeimao-workbench",
+  "version": "4.1.0",
+  "private": true,
+  "description": "门店活动交付工作台：一条任务流，六个里程碑，七个视图，零依赖",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/workbench.test.cjs"
+  }
+}
